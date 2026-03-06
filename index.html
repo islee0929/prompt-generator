@@ -1,0 +1,738 @@
+<!DOCTYPE html>
+<html lang="ko">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>칼퇴 요정 프롬프트 생성기</title>
+    <!-- Modern Typography -->
+    <link
+        href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Noto+Sans+KR:wght@300;400;500;700;900&display=swap"
+        rel="stylesheet">
+    <!-- Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <style>
+        :root {
+            /* Premium Dark Theme Colors */
+            --bg-color: #0b1121;
+            --surface-color: rgba(30, 41, 59, 0.6);
+            --surface-border: rgba(255, 255, 255, 0.08);
+            --primary-accent: #3b82f6;
+            --primary-accent-hover: #2563eb;
+            --secondary-accent: #8b5cf6;
+            --tertiary-accent: #f59e0b;
+            --text-main: #f8fafc;
+            --text-muted: #94a3b8;
+            --success-color: #10b981;
+
+            /* Shadows & Transitions */
+            --shadow-sm: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+            --shadow-lg: 0 20px 25px -5px rgba(0, 0, 0, 0.5), 0 10px 10px -5px rgba(0, 0, 0, 0.3);
+            --transition-smooth: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Inter', 'Noto Sans KR', sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            min-height: 100vh;
+            background-image:
+                radial-gradient(circle at 15% 50%, rgba(59, 130, 246, 0.15), transparent 25%),
+                radial-gradient(circle at 85% 30%, rgba(139, 92, 246, 0.15), transparent 25%);
+            background-attachment: fixed;
+            line-height: 1.6;
+            position: relative;
+            padding-bottom: 5rem;
+        }
+
+        /* Hero Landing Section */
+        .hero-section {
+            padding: 4rem 2rem 3rem;
+            text-align: center;
+            max-width: 800px;
+            margin: 0 auto;
+            animation: fadeIn 0.8s ease-out forwards;
+        }
+
+        .hero-badge {
+            display: inline-block;
+            background: rgba(59, 130, 246, 0.15);
+            color: #60a5fa;
+            padding: 6px 16px;
+            border-radius: 50px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            margin-bottom: 1.5rem;
+            border: 1px solid rgba(59, 130, 246, 0.3);
+        }
+
+        .hero-section h1 {
+            font-size: 3.5rem;
+            font-weight: 900;
+            line-height: 1.2;
+            margin-bottom: 1.5rem;
+            background: linear-gradient(135deg, #ffffff, #94a3b8);
+            -webkit-background-clip: text;
+            background-clip: text;
+            -webkit-text-fill-color: transparent;
+            letter-spacing: -1px;
+        }
+
+        .hero-section h1 span {
+            background: linear-gradient(135deg, var(--primary-accent), var(--secondary-accent));
+            -webkit-background-clip: text;
+            background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .hero-section p {
+            font-size: 1.15rem;
+            color: var(--text-muted);
+            margin-bottom: 2.5rem;
+            max-width: 600px;
+            margin-left: auto;
+            margin-right: auto;
+        }
+
+        /* App Container Layout */
+        .app-wrapper {
+            padding: 0 2rem;
+            width: 100%;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 2rem;
+        }
+
+        .app-container {
+            width: 100%;
+            max-width: 1200px;
+            background: var(--surface-color);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border: 1px solid var(--surface-border);
+            border-radius: 24px;
+            box-shadow: var(--shadow-lg);
+            animation: slideUp 0.6s ease-out forwards;
+            position: relative;
+            z-index: 10;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+        }
+
+        @keyframes slideUp {
+            from {
+                opacity: 0;
+                transform: translateY(40px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(-20px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* Top Bar: Tabs & Tool Header */
+        .app-top-bar {
+            padding: 1.5rem 2rem;
+            border-bottom: 1px solid var(--surface-border);
+            background: rgba(15, 23, 42, 0.4);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 1.5rem;
+        }
+
+        .tool-title {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 1.25rem;
+            font-weight: 700;
+            color: white;
+        }
+
+        .tool-title i {
+            color: var(--primary-accent);
+        }
+
+        .tabs {
+            display: flex;
+            background: rgba(0, 0, 0, 0.3);
+            border-radius: 12px;
+            padding: 0.3rem;
+            border: 1px solid var(--surface-border);
+            gap: 4px;
+        }
+
+        .tab-btn {
+            background: transparent;
+            border: none;
+            color: var(--text-muted);
+            padding: 0.6rem 1.2rem;
+            font-size: 0.9rem;
+            font-weight: 500;
+            cursor: pointer;
+            border-radius: 8px;
+            transition: var(--transition-smooth);
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            font-family: inherit;
+        }
+
+        .tab-btn:hover {
+            color: var(--text-main);
+            background: rgba(255, 255, 255, 0.05);
+        }
+
+        .tab-btn.active {
+            background: var(--primary-accent);
+            color: white;
+            box-shadow: var(--shadow-sm);
+        }
+
+        /* DeepL-Style Split Layout */
+        .split-pane {
+            display: flex;
+            flex-direction: column;
+            width: 100%;
+        }
+
+        @media (min-width: 860px) {
+            .split-pane {
+                flex-direction: row;
+            }
+
+            .input-side {
+                border-right: 1px solid var(--surface-border);
+                border-bottom: none !important;
+            }
+
+            .input-side,
+            .output-side {
+                width: 50%;
+            }
+        }
+
+        .input-side,
+        .output-side {
+            padding: 2rem;
+            display: flex;
+            flex-direction: column;
+            position: relative;
+            background: rgba(255, 255, 255, 0.01);
+            border-bottom: 1px solid var(--surface-border);
+        }
+
+        .pane-header {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 1rem;
+            color: var(--text-muted);
+            font-size: 0.95rem;
+            font-weight: 500;
+        }
+
+        /* Active Constraints (Moved to input side top) */
+        .active-constraints {
+            background: rgba(139, 92, 246, 0.1);
+            border-left: 3px solid var(--secondary-accent);
+            padding: 1rem;
+            border-radius: 0 8px 8px 0;
+            margin-bottom: 1.5rem;
+            font-size: 0.8rem;
+            color: #cbd5e1;
+        }
+
+        .active-constraints strong {
+            color: var(--text-main);
+            display: flex;
+            align-items: center;
+            margin-bottom: 0.4rem;
+            font-size: 0.9rem;
+        }
+
+        .active-constraints ul {
+            padding-left: 1.2rem;
+            margin-top: 0.2rem;
+            list-style-type: disc;
+        }
+
+        .active-constraints li {
+            margin-bottom: 0.2rem;
+        }
+
+        /* Textareas */
+        textarea {
+            width: 100%;
+            background: transparent;
+            border: none;
+            color: var(--text-main);
+            font-size: 1.15rem;
+            font-family: inherit;
+            resize: none;
+            flex-grow: 1;
+            min-height: 250px;
+            overflow-y: auto;
+            line-height: 1.6;
+        }
+
+        textarea:focus {
+            outline: none;
+        }
+
+        textarea::placeholder {
+            color: rgba(148, 163, 184, 0.4);
+            font-weight: 300;
+        }
+
+        /* Output Box Layout */
+        .output-box {
+            width: 100%;
+            font-size: 1.05rem;
+            color: #e2e8f0;
+            white-space: pre-wrap;
+            line-height: 1.7;
+            min-height: 250px;
+            flex-grow: 1;
+            padding-right: 10px;
+            overflow-y: auto;
+        }
+
+        .output-box.empty {
+            color: var(--text-muted);
+            display: flex;
+            font-style: italic;
+            font-size: 1.05rem;
+        }
+
+        /* Bottom Action Bars */
+        .pane-footer {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-top: 1.5rem;
+            padding-top: 1rem;
+            border-top: 1px solid rgba(255, 255, 255, 0.05);
+        }
+
+        .action-btn {
+            background: transparent;
+            border: none;
+            color: var(--text-muted);
+            font-size: 1.2rem;
+            cursor: pointer;
+            transition: var(--transition-smooth);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+        }
+
+        .action-btn:hover {
+            background: rgba(255, 255, 255, 0.1);
+            color: var(--text-main);
+        }
+
+        .btn-copy-main {
+            padding: 0.8rem 1.5rem;
+            background: var(--primary-accent);
+            color: white;
+            border: none;
+            border-radius: 50px;
+            font-size: 0.95rem;
+            font-weight: 600;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            transition: var(--transition-smooth);
+        }
+
+        .btn-copy-main:hover {
+            background: var(--primary-accent-hover);
+            transform: translateY(-1px);
+            box-shadow: 0 4px 12px rgba(59, 130, 246, 0.4);
+        }
+
+        @keyframes pulseGlow {
+            0% {
+                box-shadow: 0 0 0 0 rgba(59, 130, 246, 0.6);
+            }
+
+            70% {
+                box-shadow: 0 0 0 10px rgba(59, 130, 246, 0);
+            }
+
+            100% {
+                box-shadow: 0 0 0 0 rgba(59, 130, 246, 0);
+            }
+        }
+
+        .btn-glow {
+            animation: pulseGlow 1.5s infinite;
+        }
+
+        /* AdSense specific Banner Placement */
+        .adsense-container {
+            width: 100%;
+            max-width: 900px;
+            background: rgba(15, 23, 42, 0.4);
+            border: 1px dashed rgba(255, 255, 255, 0.2);
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--text-muted);
+            font-size: 0.85rem;
+            min-height: 90px;
+            text-align: center;
+            margin-top: 1rem;
+            animation: fadeIn 1s ease-out forwards;
+        }
+
+        /* Scrollbar styles inside textareas */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: transparent;
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 10px;
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: rgba(255, 255, 255, 0.2);
+        }
+
+        /* Toast */
+        .toast {
+            position: fixed;
+            bottom: 30px;
+            left: 50%;
+            transform: translateX(-50%) translateY(100px);
+            background: var(--success-color);
+            color: white;
+            padding: 1rem 2rem;
+            border-radius: 50px;
+            font-weight: 500;
+            box-shadow: var(--shadow-lg);
+            opacity: 0;
+            transition: var(--transition-smooth);
+            z-index: 1000;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .toast.show {
+            transform: translateX(-50%) translateY(0);
+            opacity: 1;
+        }
+
+        footer {
+            text-align: center;
+            padding: 2rem 0;
+            color: var(--text-muted);
+            font-size: 0.85rem;
+            margin-top: 2rem;
+        }
+
+        @media (max-width: 768px) {
+            .hero-section h1 {
+                font-size: 2.2rem;
+            }
+
+            .app-top-bar {
+                flex-direction: column;
+                align-items: stretch;
+                gap: 1rem;
+            }
+
+            .tabs {
+                flex-wrap: wrap;
+            }
+
+            .tab-btn {
+                flex: 1;
+                justify-content: center;
+            }
+
+            .split-pane {
+                flex-direction: column;
+            }
+
+            textarea {
+                min-height: 150px;
+            }
+
+            .output-box {
+                min-height: 150px;
+            }
+
+            .input-side {
+                border-right: none;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <section class="hero-section">
+        <div class="hero-badge">💡 엑셀, PPT 달고 사는 직장인 전용 무기</div>
+        <h1>ChatGPT의 답변 품질을<br><span>극대화하는 복붙 마법</span></h1>
+        <p>어설픈 프롬프트로 낭비하는 시간은 끝났습니다. 보고서, 발표 대본, 내부 시각자료 등 직장인 특화 구조형 프롬프트를 단 3초 만에 생성해 드립니다.</p>
+    </section>
+
+    <div class="app-wrapper">
+        <div class="app-container" id="tool-anchor">
+
+            <div class="app-top-bar">
+                <div class="tool-title"><i class="fa-solid fa-wand-sparkles"></i> 칼퇴 요정 빌더</div>
+                <div class="tabs">
+                    <button class="tab-btn active" id="tab-report" onclick="switchTheme('report')">
+                        <i class="fa-solid fa-file-lines"></i> 1. 기획/보고서
+                    </button>
+                    <button class="tab-btn" id="tab-presentation" onclick="switchTheme('presentation')">
+                        <i class="fa-solid fa-microphone-lines"></i> 2. 대본/스피치
+                    </button>
+                    <button class="tab-btn" id="tab-diagram" onclick="switchTheme('diagram')">
+                        <i class="fa-solid fa-diagram-project"></i> 3. 사내 시각자료
+                    </button>
+                </div>
+            </div>
+
+            <div class="split-pane">
+                <!-- Left Input Side -->
+                <div class="input-side">
+                    <div class="pane-header">
+                        <span><i class="fa-solid fa-pen-nib" style="margin-right: 5px;"></i> 내가 작성할 내용 (초안)</span>
+                    </div>
+
+                    <div class="active-constraints" id="constraint-info">
+                        <!-- Dynamically populated -->
+                    </div>
+
+                    <textarea id="user-input" placeholder="예) 3분기 매출 15% 하락. 경쟁사 프로모션 때문임. 대책으로 신제품 조기 출시 건의함."
+                        oninput="updateOutput();"></textarea>
+
+                    <div class="pane-footer">
+                        <span style="color: var(--text-muted); font-size: 0.85rem;"><span id="char-count">0</span>자
+                            입력됨</span>
+                        <button class="action-btn" onclick="clearInput()" title="작성창 비우기">
+                            <i class="fa-solid fa-trash-can"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Right Output Side -->
+                <div class="output-side">
+                    <div class="pane-header">
+                        <span><i class="fa-solid fa-terminal" style="margin-right: 5px;"></i> 완성된 프로 프롬프트</span>
+                        <span title="최적의 봇: ChatGPT 4o, Claude 3.5 Sonnet"><i class="fa-solid fa-robot"></i> 최적화됨</span>
+                    </div>
+
+                    <div class="output-box empty" id="output-box">
+                        좌측에 텍스트를 입력하면, 어설픈 문장이 전문가의 구조형 프롬프트로 둔갑하여 이곳에 나타납니다.
+                    </div>
+
+                    <div class="pane-footer" style="justify-content: flex-end;">
+                        <button class="btn-copy-main" id="copy-btn" onclick="copyToClipboard()">
+                            <i class="fa-regular fa-copy"></i> 프롬프트 복사하기
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div> <!-- end app-container -->
+
+        <!-- Monetization: AdSense Placeholder -->
+        <div class="adsense-container">
+            <div>
+                <span style="display:block; margin-bottom: 5px; opacity: 0.5;">Advertisement</span>
+                [Google AdSense Placeholder Area (728x90) 로드 예정]<br>
+                <span style="font-size: 0.75rem;">Premium 사용자는 광고가 제거됩니다.</span>
+            </div>
+        </div>
+
+    </div>
+
+    <footer>
+        &copy; 2026 칼퇴 요정 팀 (Prompt Generator MVP). All rights reserved. | <a href="#"
+            style="color: var(--primary-accent); text-decoration: none;">광고 문의</a>
+    </footer>
+
+    <div class="toast" id="toast">
+        <i class="fa-solid fa-circle-check"></i> <span id="toast-msg">복사 완료! 이제 ChatGPT에 붙여넣으세요.</span>
+    </div>
+
+    <script>
+        let currentMode = 'report';
+
+        const constraintsData = {
+            report: {
+                title: "자동 적용 보호 조건 (보고서용)",
+                list: [
+                    "결론부터 제시하는 완전한 두괄식 구조 (MECE 원칙)",
+                    "모호한 표현 금지, 팩트(Fact) 중심으로 간결 서술",
+                    "격식 있고 전문적인 비즈니스 톤 앤 매너 유지"
+                ],
+                promptTemplate: "\n\n[보고서 작성 필수 가이드라인]\n1. 구조: 반드시 '결론(핵심 요약) -> 상세 근거 -> 향후 계획/제언'의 두괄식(MECE) 구조로 작성할 것.\n2. 문체: 불필요한 미사여구와 모호한 표현을 철저히 배제하고, 사실(Fact)과 데이터 중심으로 최대한 간결 명확하게 작성할 것.\n3. 어투: 최상위 의사결정권자(C-level)가 읽는다는 가정 하에 전문적이고 격식 있는 비즈니스 톤을 유지할 것."
+            },
+            presentation: {
+                title: "자동 적용 보호 조건 (대본용)",
+                list: [
+                    "청중을 집중시키는 훅(Hook) 전개",
+                    "호흡이 짧고 자연스러운 구어체 대본 변환",
+                    "슬라이드 장표 배분 및 예상 소요 시간 함께 제시"
+                ],
+                promptTemplate: "\n\n[발표 대본 작성 필수 가이드라인]\n1. 오프닝: 청중의 이목을 즉각적으로 사로잡을 수 있는 강력한 훅(질문, 흥미로운 통계 등)으로 시작할 것.\n2. 문체: 딱딱한 문어체(보고서체)를 철저히 배제하고, 발표자가 무대에서 자연스럽게 읽을 수 있는 짧은 호흡의 '구어체' 입말(대본 형태)로 작성할 것.\n3. 구성: 각 파트별로 어떤 슬라이드 장표를 띄우면 좋을지(Slide #)와 적절한 스피치 페이스(예상 소요 시간)를 가이드로 함께 달아줄 것."
+            },
+            diagram: {
+                title: "자동 적용 보호 조건 (시각자료용)",
+                list: [
+                    "BioRender 수준의 전문적인 도식화",
+                    "가독성을 위한 Arial 폰트 단일 사용",
+                    "반드시 흰색 배경(White Background) 빈 캔버스 사용"
+                ],
+                promptTemplate: "\n\n[시각자료 및 이미지 생성 필수 가이드라인]\n1. 스타일: 훌륭한 기획자가 BioRender(바이오렌더) 도구를 매우 능숙하게 다루어 만든 듯한 깔끔하고 전문적인 업무용 다이어그램/인포그래픽 스타일.\n2. 폰트: 도식 내에 텍스트가 삽입될 경우, 가독성을 위해 오직 'Arial' 폰트만 사용할 것.\n3. 컬러: 프레젠테이션 삽입용이므로 눈이 아픈 형광색/네온 컬러는 절대 금지하며, 모노톤(Monotone) 혹은 클래식하고 고급스러운 톤의 배색을 유지할 것.\n4. 구성: 요소들을 중구난방으로 배치하지 말고, 엄격한 질서와 통일성(Integrity)을 지닌 레이아웃으로 렌더링할 것.\n5. 배경: **반드시 완전한 '흰색 배경(White Background)'**으로 생성할 것."
+            }
+        };
+
+        const placeholders = {
+            report: "어떤 보고서를 쓰고 계신가요? 관련 지표나 내용을 막 적어주세요.\n예) 3분기 매출 15% 하락. 경쟁사 프로모션 때문임. 대책으로 신제품 조기 출시 대비 건의함.",
+            presentation: "누구 앞에서, 어떤 주제로 발표하시나요?\n예) 임원진 대상으로 마케팅 테스트 결과 발표해요. 5분 분량, 목표는 4분기 예산 추가 확보.",
+            diagram: "어떤 모식도나 흐름도가 필요하신가요?\n예) 모바일 앱 로그인부터 첫 화면 도달까지의 유저 여정(Customer Journey) 흐름도."
+        };
+
+        const inputEl = document.getElementById('user-input');
+        const outputEl = document.getElementById('output-box');
+        const constraintInfoEl = document.getElementById('constraint-info');
+        const copyBtn = document.getElementById('copy-btn');
+        const charCountEl = document.getElementById('char-count');
+        const tabReport = document.getElementById('tab-report');
+        const tabPresentation = document.getElementById('tab-presentation');
+        const tabDiagram = document.getElementById('tab-diagram');
+
+        window.onload = () => {
+            renderConstraintInfo();
+            updateOutput();
+        };
+
+        function switchTheme(mode) {
+            currentMode = mode;
+            tabReport.classList.remove('active');
+            tabPresentation.classList.remove('active');
+            tabDiagram.classList.remove('active');
+
+            if (mode === 'report') tabReport.classList.add('active');
+            else if (mode === 'presentation') tabPresentation.classList.add('active');
+            else if (mode === 'diagram') tabDiagram.classList.add('active');
+
+            inputEl.placeholder = placeholders[mode];
+            inputEl.focus();
+
+            renderConstraintInfo();
+            updateOutput();
+        }
+
+        function renderConstraintInfo() {
+            const data = constraintsData[currentMode];
+            let listHTML = '';
+            data.list.forEach(item => {
+                listHTML += `<li>${item}</li>`;
+            });
+            constraintInfoEl.innerHTML = `<strong><i class='fa-solid fa-bolt' style='color:var(--tertiary-accent); margin-right:6px;'></i> ${data.title}</strong><ul>${listHTML}</ul>`;
+        }
+
+        function updateOutput() {
+            const val = inputEl.value;
+            charCountEl.innerText = val.length;
+            const trimmed = val.trim();
+
+            if (!trimmed) {
+                outputEl.innerHTML = "좌측에 텍스트를 입력하면, 어설픈 문장이 전문가의 구조형 프롬프트로 둔갑하여 이곳에 나타납니다.";
+                outputEl.classList.add('empty');
+                copyBtn.classList.remove('btn-glow');
+                return;
+            }
+
+            outputEl.classList.remove('empty');
+            copyBtn.classList.add('btn-glow');
+
+            const promptSuffix = constraintsData[currentMode].promptTemplate;
+            outputEl.textContent = trimmed + promptSuffix;
+        }
+
+        function clearInput() {
+            inputEl.value = '';
+            updateOutput();
+            inputEl.focus();
+        }
+
+        function copyToClipboard() {
+            const val = inputEl.value.trim();
+            if (!val) {
+                alert("복사할 내용이 없습니다. 먼저 자료의 핵심 내용을 입력해주세요.");
+                inputEl.focus();
+                return;
+            }
+
+            const finalPrompt = val + constraintsData[currentMode].promptTemplate;
+
+            navigator.clipboard.writeText(finalPrompt).then(() => {
+                showToast("복사 완료! 이제 ChatGPT 창에 붙여넣기(Ctrl+V) 하세요.");
+            }).catch(err => {
+                const textArea = document.createElement("textarea");
+                textArea.value = finalPrompt;
+                document.body.appendChild(textArea);
+                textArea.select();
+                try {
+                    document.execCommand('copy');
+                    showToast("복사 완료! 이제 ChatGPT 창에 붙여넣기(Ctrl+V) 하세요.");
+                } catch (e) {
+                    alert("복사에 실패했습니다. 직접 박스 안의 텍스트를 드래그하여 복사해주세요.");
+                }
+                document.body.removeChild(textArea);
+            });
+        }
+
+        function showToast(msg) {
+            const toast = document.getElementById('toast');
+            document.getElementById('toast-msg').innerText = msg;
+            toast.classList.add('show');
+            setTimeout(() => {
+                toast.classList.remove('show');
+            }, 3000);
+        }
+    </script>
+</body>
+
+</html>
